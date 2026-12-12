@@ -1,0 +1,22 @@
+@if (sections().length > 0) {
+  <aside class="legend map-panel" aria-labelledby="map-legend-title">
+    <h2 id="map-legend-title" class="map-label">Legend</h2>
+    @for (section of sections(); track section.layerId) {
+      <h3>{{ section.title }}</h3>
+      <ul>
+        @for (row of section.rows; track row.label) {
+          <li>
+            <span
+              class="swatch"
+              [style.background-color]="row.color"
+              [style.border-color]="row.muted ? mutedOutline : outline"
+              [style.opacity]="row.muted ? mutedOpacity : null"
+              aria-hidden="true"
+            ></span>
+            {{ row.label }}
+          </li>
+        }
+      </ul>
+    }
+  </aside>
+}

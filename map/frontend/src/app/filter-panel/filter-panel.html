@@ -1,0 +1,129 @@
+@if (layers().length > 0) {
+  <button
+    type="button"
+    class="toggle"
+    aria-controls="map-filter-menu"
+    [attr.aria-expanded]="menuOpen()"
+    (click)="toggleMenu()"
+  >
+    Filters
+  </button>
+  <div id="map-filter-menu" class="menu" [class.open]="menuOpen()">
+    @for (layer of layers(); track layer.id) {
+      <section class="layer" [attr.aria-label]="layer.title + ' filters'">
+        <h2 class="visually-hidden">{{ layer.title }}</h2>
+        @for (filter of layer.filters; track filter.key) {
+          @switch (filter.type) {
+            @case ('select') {
+              <div class="field">
+                <label class="visually-hidden" [for]="layer.id + '-' + filter.key">{{
+                  filter.label
+                }}</label>
+                <select
+                  [id]="layer.id + '-' + filter.key"
+                  (change)="onSelect(layer, filter, $event)"
+                >
+                  <option value="" [selected]="selectValue(layer, filter) === ''">
+                    {{ allLabel(filter) }}
+                  </option>
+                  @for (option of filter.options ?? []; track option.value) {
+                    <option
+                      [value]="option.value"
+                      [selected]="selectValue(layer, filter) === '' + option.value"
+                    >
+                      {{ optionText(option) }}
+                    </option>
+                  }
+                </select>
+              </div>
+            }
+            @case ('multiselect') {
+              <fieldset class="field map-panel box">
+                <legend class="map-label">{{ filter.label }}</legend>
+                @for (option of filter.options ?? []; track option.value) {
+                  <label class="option">
+                    <input
+                      type="checkbox"
+                      [checked]="isTicked(layer, filter, option)"
+                      (change)="onTick(layer, filter, option, $event)"
+                    />
+                    {{ option.label }}
+                    @if (option.hint) {
+                      <span class="hint">{{ option.hint }}</span>
+                    }
+                  </label>
+                }
+              </fieldset>
+            }
+            @case ('tree') {
+              <fieldset class="field map-panel box tree">
+                <legend class="map-label">{{ filter.label }}</legend>
+                @for (option of filter.options ?? []; track option.value) {
+                  @let state = treeStateOf(layer, filter, option);
+                  @let nodeId = treeNodeId(layer, filter, option);
+                  <div class="tree-node">
+                    <div class="tree-row">
+                      <label class="option">
+                        <input
+                          type="checkbox"
+                          [checked]="state === 'all'"
+                          [indeterminate]="state === 'some'"
+                          (change)="onTreeParent(layer, filter, option, $event)"
+                        />
+                        {{ option.label }}
+                        @if (option.hint) {
+                          <span class="hint">{{ option.hint }}</span>
+                        }
+                      </label>
+                      @if ((option.children ?? []).length > 0) {
+                        <button
+                          type="button"
+                          class="disclosure"
+                          [attr.aria-expanded]="isExpanded(nodeId)"
+                          [attr.aria-controls]="nodeId"
+                          [attr.aria-label]="'Choices under ' + option.label"
+                          (click)="toggleExpanded(nodeId)"
+                        >
+                          <span aria-hidden="true">▸</span>
+                        </button>
+                      }
+                    </div>
+                    @if ((option.children ?? []).length > 0) {
+                      <ul class="tree-children" [id]="nodeId" [hidden]="!isExpanded(nodeId)">
+                        @for (child of option.children ?? []; track child.value) {
+                          <li>
+                            <label class="option">
+                              <input
+                                type="checkbox"
+                                [checked]="isChildTicked(layer, filter, option, child)"
+                                (change)="onTreeChild(layer, filter, option, child, $event)"
+                              />
+                              {{ child.label }}
+                            </label>
+                          </li>
+                        }
+                      </ul>
+                    }
+                  </div>
+                }
+              </fieldset>
+            }
+            @case ('boolean') {
+              <label class="field map-panel box option">
+                <input
+                  type="checkbox"
+                  [checked]="valueOf(layer, filter) === true"
+                  (change)="onToggle(layer, filter, $event)"
+                />
+                {{ filter.label }}
+              </label>
+            }
+          }
+        }
+        @if (hasFilters(layer)) {
+          <button type="button" class="clear" (click)="clear(layer)">Clear filters</button>
+        }
+      </section>
+    }
+  </div>
+}

@@ -1,0 +1,75 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--map-gap);
+}
+
+.chart {
+  width: 320px;
+  max-height: calc(100vh - 2 * var(--map-gap) - 200px);
+  overflow-y: auto;
+  padding: 14px 18px 12px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px var(--map-shadow);
+}
+
+h2 {
+  margin: 0 0 8px;
+  color: var(--map-text);
+  font: 900 18px/1.25 var(--font-display);
+}
+
+.donut {
+  display: block;
+  width: 160px;
+  height: 160px;
+  margin: 0 auto 10px;
+
+  path {
+    stroke: var(--sssc-off-white);
+    stroke-width: 2;
+  }
+}
+
+.total {
+  fill: var(--map-text);
+  font: 900 26px/1 var(--font-display);
+  text-anchor: middle;
+}
+
+.total-label {
+  fill: var(--map-label);
+  font: 700 11px/1 var(--font-sub);
+  letter-spacing: 0.04em;
+  text-anchor: middle;
+  text-transform: uppercase;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 2px 0;
+  font-size: 13px;
+}
+
+.swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.label {
+  flex: 1;
+}
+
+.count {
+  font-weight: 500;
+}

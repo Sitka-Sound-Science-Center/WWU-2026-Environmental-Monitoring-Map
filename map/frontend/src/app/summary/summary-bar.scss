@@ -1,0 +1,24 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--map-gap);
+}
+
+.summary {
+  min-width: 160px;
+  padding: 8px 12px 6px;
+}
+
+p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.map-label {
+  display: inline;
+  font-size: 14px;
+}
+
+.value {
+  font-weight: 500;
+}

@@ -1,0 +1,40 @@
+{
+  "name": "enviro-monitoring-map",
+  "private": true,
+  "license": "Apache-2.0",
+  "workspaces": [
+    "map/frontend"
+  ],
+  "scripts": {
+    "start:map": "npm start -w map-frontend",
+    "backend:map": "uv --directory map/backend run backend",
+    "dev:map": "concurrently -k -n api,web -c blue,green \"npm run backend:map\" \"npm run start:map\"",
+    "build": "npm run build -w map-frontend",
+    "test": "npm test -w map-frontend -- --watch=false",
+    "lint": "eslint map/frontend/src",
+    "format": "prettier --write \"map/frontend/src/**/*.{ts,html,scss}\"",
+    "format:check": "prettier --check \"map/frontend/src/**/*.{ts,html,scss}\"",
+    "lint:backend": "uv --directory map/backend run ruff check && uv --directory map/backend run ruff format --check",
+    "test:backend": "uv --directory map/backend run pytest --cov",
+    "test:backend:integration": "uv --directory map/backend run pytest -m integration -rs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "angular-eslint": "^22.6.0",
+    "concurrently": "^10.0.6",
+    "eslint": "^10.14.0",
+    "prettier": "^3.9.10",
+    "typescript-eslint": "^8.72.1"
+  },
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  },
+  "packageManager": "npm@11.19.0",
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true,
+    "lmdb@3.5.6": true,
+    "msgpackr-extract@3.0.4": true
+  }
+}

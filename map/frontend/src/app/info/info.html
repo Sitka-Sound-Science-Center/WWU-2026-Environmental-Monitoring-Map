@@ -1,0 +1,40 @@
+<button #opener type="button" class="logo" aria-haspopup="dialog" (click)="open()">
+  <img src="sssc-logo-144.jpeg" alt="" width="62" height="65" />
+  <span class="logo-label">About this map</span>
+</button>
+@if (isOpen()) {
+  <div class="overlay" tabindex="-1" (click)="onOverlayClick($event)" (keydown)="onKeydown($event)">
+    <div
+      #dialog
+      class="dialog map-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="map-info-title"
+    >
+      <button type="button" class="close" aria-label="Close" (click)="close()">
+        <span aria-hidden="true">×</span>
+      </button>
+      <h2 id="map-info-title">About this map</h2>
+      <p>
+        This map shows the environmental monitoring stations around Southeast Alaska that the Sitka
+        Sound Science Center and its partners keep records of. Click a station for its name, code
+        and status, and use the filters to narrow the map by project, organization or station type.
+      </p>
+      <p>
+        <strong>Locations are approximate.</strong> Each station is drawn near its true location,
+        not at it, to protect the equipment. Zooming in won't show a more exact spot.
+      </p>
+      <p>
+        The station records come from the Sitka Sound Science Center's environmental monitoring
+        database, which the organizations that run the stations help keep up to date.
+      </p>
+      <p>
+        Questions or corrections? Contact the
+        <a href="https://sitkascience.org" target="_blank" rel="noopener noreferrer"
+          >Sitka Sound Science Center</a
+        >.
+      </p>
+      <map-status-badge />
+    </div>
+  </div>
+}

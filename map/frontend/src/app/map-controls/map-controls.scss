@@ -1,0 +1,66 @@
+:host {
+  display: flex;
+  gap: var(--map-gap);
+  align-items: flex-end;
+}
+
+.zoom,
+.toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+button {
+  border: 1px solid var(--map-border);
+  border-radius: 5px;
+  background: var(--sssc-off-white);
+  color: var(--map-text);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+
+  &:hover:not(:disabled) {
+    border-color: var(--map-bar);
+    background: var(--map-hover);
+  }
+
+  &:disabled {
+    color: var(--map-muted);
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+.zoom button {
+  width: 36px;
+  height: 36px;
+  font: 20px/1 var(--font-body);
+}
+
+.fit svg {
+  display: block;
+  margin: auto;
+
+  path {
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+}
+
+.toggles {
+  align-items: flex-start;
+}
+
+.basemap,
+.landmarks {
+  padding: 10px 16px;
+  background: var(--map-panel);
+  font: 700 14px/1 var(--font-sub);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}

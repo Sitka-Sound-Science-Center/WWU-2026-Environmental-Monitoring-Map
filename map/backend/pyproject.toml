@@ -1,0 +1,68 @@
+[project]
+name = "backend"
+version = "1.7.7"
+description = "Flask API that serves masked environmental monitoring station data to the map frontend."
+readme = "README.md"
+authors = [
+    { name = "Nicholas-Turner" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "flask>=3.1.3",
+    "gunicorn>=27.0.1",
+    "python-dotenv>=1.2.4",
+    "supabase>=2.33.0",
+]
+
+[project.scripts]
+backend = "backend:main"
+
+[build-system]
+requires = ["uv_build>=0.12.1,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.3",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+# pycodestyle (PEP 8), pyflakes, isort, pep8-naming, pydocstyle, pyupgrade, bugbear.
+select = ["E", "W", "F", "I", "N", "D", "UP", "B"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Lets tests import scripts/smoke_supabase.py as `smoke_supabase`.
+pythonpath = ["scripts"]
+# Integration tests call a real Supabase project, so they only run when asked for:
+#   SUPABASE_URL=... SUPABASE_KEY=<anon key> uv run pytest -m integration
+addopts = ["-m", "not integration"]
+markers = ["integration: needs a real Supabase project (SUPABASE_URL and SUPABASE_KEY)"]
+# supabase-py 2.33 always passes `timeout` and `verify` to postgrest-py, which warns
+# that both are deprecated. It isn't avoidable from our side, and the timeout still
+# applies (checked in map commit 8). Remove this when supabase-py stops passing them.
+filterwarnings = [
+    "ignore:The '(timeout|verify)' parameter is deprecated:DeprecationWarning",
+]
+
+# Coverage runs with the full unit suite: `uv run pytest --cov` (CI, `npm run test:backend`).
+# Plain `uv run pytest` skips it, so running one file, or `-m integration`, isn't failed by
+# the threshold.
+[tool.coverage.run]
+source = ["src", "scripts"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+skip_covered = true
+exclude_also = ['if __name__ == "__main__":']
