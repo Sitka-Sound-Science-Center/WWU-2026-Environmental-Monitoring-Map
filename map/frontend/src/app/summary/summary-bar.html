@@ -1,0 +1,10 @@
+@for (row of rows(); track row.layerId) {
+  <div class="summary map-panel">
+    @for (item of row.items; track item.label) {
+      <p>
+        <span class="map-label">{{ item.label + ': ' }}</span
+        ><span class="value">{{ item.value }}</span>
+      </p>
+    }
+  </div>
+}

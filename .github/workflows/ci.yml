@@ -1,0 +1,86 @@
+# Continuous integration: lint, format-check, test, and build the map.
+#
+# Role: runs on pushes to main and on every pull request. Render deploys a commit only when
+# these checks pass (autoDeployTrigger: checksPass in render.yaml). Each job mirrors an npm
+# script from the root package.json, so any failure can be reproduced locally with the same
+# command. The unit test steps also enforce coverage: the frontend's thresholds are in
+# map/frontend/angular.json, and the backend's (95%) in map/backend/pyproject.toml.
+#
+# The map's integration tests and masking check need a local Supabase stack built from the
+# database migrations, which live in SSSC's internal repository. They run in that repository's
+# CI, not here. Neither job below needs secrets or touches the hosted project.
+#
+# Usage (local equivalents, from the repo root):
+#   npm run lint && npm run format:check && npm test && npm run build   # frontend job
+#   npm run lint:backend && npm run test:backend                        # backend job
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Map frontend (Angular)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Use pinned npm version
+        run: npm install -g npm@11.19.0
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Check formatting (Prettier)
+        run: npm run format:check
+
+      - name: Test (Vitest)
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  backend:
+    name: Map backend (Python)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: map/backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: map/backend/uv.lock
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint (Ruff)
+        run: uv run ruff check --output-format=github
+
+      - name: Check formatting (Ruff)
+        run: uv run ruff format --check
+
+      - name: Test (pytest, with coverage)
+        run: uv run pytest --cov

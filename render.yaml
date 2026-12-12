@@ -1,0 +1,94 @@
+# Render Blueprint for the environmental monitoring project.
+#
+# Role: defines the two Render services: the map's API and the map site. The database runs
+# on Supabase, not here, and the data portal is published from SSSC's internal repository.
+# Render reads this file from the repo root when the Blueprint is created and on every sync.
+#
+# Setup: docs/render_deployment.md. In short: Render dashboard → New → Blueprint →
+# connect this repo → fill in the values Render asks for → Deploy Blueprint.
+#
+# Values marked `sync: false` are entered in the dashboard when the Blueprint is first created
+# and are never committed. Render asks for them only then: change them later in each service's
+# Environment page. Everything else in this file is public.
+
+services:
+  # Map API (map/backend): Flask, served by gunicorn. Reads only the map's two database
+  # functions, with the publishable key.
+  - type: web
+    name: sssc-map-api
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: map/backend
+    # Render adds uv because map/backend has a uv.lock. --frozen installs exactly the lockfile,
+    # and --no-dev leaves out pytest and ruff.
+    buildCommand: uv sync --frozen --no-dev
+    # --no-sync: run in the environment the build made, without changing it.
+    startCommand: uv run --no-sync gunicorn --bind 0.0.0.0:$PORT --workers 2 backend.wsgi:app
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - map/backend/**
+      ignoredPaths:
+        - map/backend/tests/**
+        - map/backend/scripts/**
+        - map/backend/**/*.md
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.15
+      # https://<project-ref>.supabase.co
+      - key: SUPABASE_URL
+        sync: false
+      # The publishable (anon) key. The backend refuses to start with a secret key.
+      - key: SUPABASE_KEY
+        sync: false
+      - key: CACHE_MAX_AGE
+        value: "300"
+
+  # Map site (map/frontend): the Angular build, served as static files. It calls /api on its
+  # own address, and the first route below forwards that to the map API.
+  - type: web
+    name: sssc-map
+    runtime: static
+    buildCommand: npm ci && npm run build -w map-frontend
+    staticPublishPath: map/frontend/dist/map-frontend/browser
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - map/frontend/**
+        - package.json
+        - package-lock.json
+        - .nvmrc
+      ignoredPaths:
+        - map/frontend/**/*.spec.ts
+        - map/frontend/**/*.md
+    envVars:
+      - key: NODE_VERSION
+        value: 24.15.0
+    routes:
+      # Must match the map API's address. If Render gave sssc-map-api a different
+      # onrender.com address (the name was taken), or it has a custom domain, change it here.
+      - type: rewrite
+        source: /api/*
+        destination: https://sssc-map-api.onrender.com/api/*
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      # Scripts, styles, fonts and API calls only from this site; map tiles only from Esri
+      # World Imagery (the satellite basemap, since map 1.5.0) and OpenStreetMap. Fonts are
+      # self-hosted (@fontsource) and the logo is served from the site. The build has no
+      # inline scripts (angular.json turns off inlineCritical). Styles need 'unsafe-inline'
+      # because Angular adds component styles as <style> elements. Adding a tile or font
+      # host means adding it here. No frame-ancestors: the map may be embedded on SSSC's
+      # own site.
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://server.arcgisonline.com https://tile.openstreetmap.org; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"

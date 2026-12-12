@@ -1,0 +1,31 @@
+@for (chart of charts(); track chart.layerId) {
+  <section class="chart map-panel" [attr.aria-labelledby]="'map-chart-' + chart.layerId">
+    <h2 [id]="'map-chart-' + chart.layerId">{{ chart.title }}</h2>
+    <svg
+      class="donut"
+      [attr.viewBox]="'0 0 ' + donut.center * 2 + ' ' + donut.center * 2"
+      aria-hidden="true"
+    >
+      @for (slice of chart.slices; track slice.key) {
+        <path [attr.d]="slice.path" [attr.fill]="slice.color" fill-rule="evenodd">
+          <title>{{ slice.label }}: {{ slice.count }}</title>
+        </path>
+      }
+      <text class="total" [attr.x]="donut.center" [attr.y]="donut.center - 2">
+        {{ chart.total }}
+      </text>
+      <text class="total-label" [attr.x]="donut.center" [attr.y]="donut.center + 16">
+        {{ chart.totalLabel }}
+      </text>
+    </svg>
+    <ul>
+      @for (slice of chart.slices; track slice.key) {
+        <li>
+          <span class="swatch" [style.background-color]="slice.color" aria-hidden="true"></span>
+          <span class="label">{{ slice.label }}</span>
+          <span class="count">{{ slice.count }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+}

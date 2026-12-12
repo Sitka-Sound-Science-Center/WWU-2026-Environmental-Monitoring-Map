@@ -1,0 +1,40 @@
+<div #map class="map"></div>
+<div #topLeft class="corner top-left">
+  <map-filter-panel />
+</div>
+<div #summary class="summary">
+  <map-summary-bar />
+</div>
+<div #topRight class="corner top-right">
+  <map-chart-panel />
+</div>
+<div class="messages">
+  <div role="alert">
+    @if (errors().length > 0) {
+      <div class="map-panel error">
+        @for (error of errors(); track error.id) {
+          <p>{{ error.text }}</p>
+        }
+        <button type="button" (click)="retry()">Retry</button>
+      </div>
+    }
+  </div>
+  <div role="status">
+    @for (message of emptyMessages(); track message) {
+      <p class="map-panel empty">{{ message }}</p>
+    }
+  </div>
+</div>
+<div #bottomLeft class="corner bottom-left">
+  <map-controls
+    [map]="leaflet()"
+    [canFit]="hasFeatures()"
+    [landmarksShown]="landmarksShown()"
+    (fitAll)="fitAll()"
+    (toggleLandmarks)="toggleLandmarks()"
+  />
+</div>
+<div #bottomRight class="corner bottom-right">
+  <map-legend />
+  <map-info />
+</div>

@@ -1,0 +1,24 @@
+# Node / npm workspaces (dependencies are hoisted to the repo root)
+node_modules/
+npm-debug.log*
+
+# Angular build output and cache
+.angular/
+dist/
+out-tsc/
+coverage/
+
+# Environment variables / secrets
+.env
+.env.*
+!.env.example
+# The SSSC Brand & Style Guide: SSSC's document, shared with maintainers, not published with the repo
+docs/SSSC Style Guide .indd.pdf
+
+# Editors
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

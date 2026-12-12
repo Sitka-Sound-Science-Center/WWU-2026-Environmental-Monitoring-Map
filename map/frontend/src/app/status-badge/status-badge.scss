@@ -1,0 +1,16 @@
+.status {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--map-border);
+  border-radius: 10px;
+  color: var(--map-muted);
+  font: 700 11px/1.6 var(--font-sub);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+
+  &.down {
+    border-color: var(--map-error);
+    color: var(--map-error);
+  }
+}

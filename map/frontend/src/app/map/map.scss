@@ -1,0 +1,116 @@
+:host {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+
+.map {
+  height: 100%;
+}
+
+// Overlays sit above Leaflet's panes and controls (z-index up to 1000). The corners
+// are laid out from the shared size tokens, never hand-set offsets to each other.
+.corner {
+  position: absolute;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: var(--map-gap);
+}
+
+.top-left {
+  top: var(--map-gap);
+  left: var(--map-gap);
+  width: min(var(--map-menu-width), calc(100% - 2 * var(--map-gap)));
+}
+
+.summary {
+  position: absolute;
+  top: var(--map-gap);
+  left: calc(2 * var(--map-gap) + var(--map-menu-width));
+  z-index: 1000;
+}
+
+.top-right {
+  top: var(--map-gap);
+  right: var(--map-gap);
+}
+
+.bottom-left {
+  bottom: var(--map-gap);
+  left: var(--map-gap);
+}
+
+// Above Leaflet's attribution, which sits in the bottom-right corner.
+.bottom-right {
+  right: var(--map-gap);
+  bottom: calc(var(--map-gap) + 18px);
+  align-items: flex-end;
+}
+
+.messages {
+  position: absolute;
+  top: calc(var(--map-gap) + 84px); // below the summary bar
+  left: 50%;
+  z-index: 1000;
+  width: min(440px, calc(100% - 2 * var(--map-menu-width) - 4 * var(--map-gap)));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.error,
+.empty {
+  margin: 0 0 var(--map-gap);
+  padding: 8px 12px;
+}
+
+.error {
+  border-top-color: var(--map-error);
+  pointer-events: auto; // the Retry button must be clickable
+
+  p {
+    margin: 0 0 8px;
+  }
+
+  button {
+    padding: 4px 12px;
+    border: 1px solid var(--map-border);
+    border-radius: 5px;
+    background: var(--sssc-off-white);
+    color: var(--map-text);
+    font: 700 13px/1.2 var(--font-sub);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--map-bar);
+      background: var(--map-hover);
+    }
+  }
+}
+
+// Narrow screens: the summary bar moves to the top right and the chart is hidden,
+// messages go below the "Filters" button, and the bottom corners sit above the basemap
+// attribution, which wraps onto up to three lines there (styles.scss makes its text
+// smaller).
+@media (max-width: 767px) {
+  .summary {
+    right: var(--map-gap);
+    left: auto;
+  }
+
+  .top-right {
+    display: none;
+  }
+
+  .messages {
+    top: calc(var(--map-gap) + 84px);
+    width: calc(100% - 2 * var(--map-gap));
+  }
+
+  .bottom-left,
+  .bottom-right {
+    bottom: calc(var(--map-gap) + 40px);
+  }
+}
