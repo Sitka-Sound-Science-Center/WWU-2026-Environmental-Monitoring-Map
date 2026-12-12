@@ -12,7 +12,7 @@ The map reads a Supabase (Postgres) database through two database functions. The
 
 Everything here is public. Before adding a file, check that it is safe for anyone to read.
 
-- **Yes:** the map's code, tests and docs, and the hosting and CI config that publish it.
+- **Yes:** the map's code, tests and docs, and the hosting and CI config that publish it. Everything here is published under the Apache License 2.0 (`LICENSE`, `NOTICE`), so add only what SSSC can license that way.
 - **No:** secrets of any kind (keys, the masking secret, `.env` files), real station coordinates or other data copied from the hosted project, contact details, the portal, the database migrations and deploy workflows, the internal repo's `historic/` folder, and the SSSC Brand & Style Guide PDF.
 - Copy map changes here from the internal repo after they are merged there, so the two stay in step.
 

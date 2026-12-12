@@ -46,4 +46,9 @@ To publish the map, see [docs/render_deployment.md](docs/render_deployment.md). 
 | `docs/` | Map design, API contract, layer guide, issues, changelogs, deployment, and the instructions for AI agents. See [docs/README.md](docs/README.md). |
 | `.github/workflows/ci.yml` | CI: lint, unit tests with coverage, and the build. Render deploys only commits that pass. |
 | `render.yaml` | Render Blueprint: the map site and the map API |
+| `LICENSE`, `NOTICE` | The Apache License 2.0, and the copyright and trademark notice |
 | `CLAUDE.md` | Points Claude Code at `docs/AI/CLAUDE.md` |
+
+## License
+
+Copyright 2026 Sitka Sound Science Center. Licensed under the [Apache License 2.0](LICENSE). The Science Center's name and logo aren't covered by the license (see [NOTICE](NOTICE)).

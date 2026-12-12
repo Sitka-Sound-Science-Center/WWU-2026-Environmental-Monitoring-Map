@@ -2,6 +2,15 @@
 
 Changes to this repo's own setup: the root files, CI, `render.yaml`, and the docs outside `docs/map/`. Map changes are in [map/CHANGELOG.md](map/CHANGELOG.md).
 
+## 1.0.1 — 2026-12-11
+
+Adds the license: the Apache License 2.0, with the Sitka Sound Science Center as copyright holder. `LICENSE` is the license's text, unchanged, so GitHub recognizes it. `NOTICE` holds the copyright line, and says that the Science Center's name and logo aren't licensed (the License's section 6). The README gets a License section, and the root `package.json` names the license.
+
+**Files changed**
+- `LICENSE` (new), `NOTICE` (new)
+- `README.md`, `package.json`, `package-lock.json`, `docs/AI/CLAUDE.md`
+- `docs/CHANGELOG.md`
+
 ## 1.0.0 — 2026-12-11
 
 The public repository for the map. It copies the map (at map 1.7.7) and its docs from SSSC's internal repository, which stays the home of the database, the data portal and development, so Render can publish the map from a repo anyone can read. Left out on purpose: the portal and its Edge Functions, the database migrations, seed data and deploy workflows, and the internal repo's `historic/` folder, which has old project URLs and staff contact details.
